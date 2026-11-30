@@ -18,6 +18,7 @@ from pathlib import Path
 
 from figkit import (
     ACCENT,
+    ACCENT_FACE,
     ACCENT_TINT,
     ARROW_DEFS,
     CARD,
@@ -26,14 +27,12 @@ from figkit import (
     HAIRLINE,
     INK,
     MUTE,
-    NO,
     PANEL,
     SIZE_LABEL,
     SIZE_NAME,
     SIZE_SMALL,
     WHITE,
     WIDTH,
-    YES,
     arrow,
     circle,
     corner_note,
@@ -527,8 +526,8 @@ def timeline() -> str:
 
 
 def rule() -> str:
-    """Decision rule: one filled panel per case, what counts on a pale green bar and what does not
-    on a pale red bar, the row meaning written once at the left."""
+    """Decision rule: one filled panel per case, what counts in an accent-face box and what does
+    not in a white card, the row meaning written once at the left."""
     cases = [  # what counts as a solved task, per task kind
         ("Code task", "Hidden tests pass", "Only visible tests"),
         ("Data task", "Answer matches key", "Right method, off value"),
@@ -537,7 +536,7 @@ def rule() -> str:
     label_w, pad, gap = 96.0, 20.0, 12.0
     col_w = (WIDTH - label_w - 2 * pad - 2 * gap) / 3
     parts = [
-        text(pad, 92, "Counts", weight=700),
+        text(pad, 92, "Counts", weight=700, fill=ACCENT),
         text(pad, 146, "Does not", weight=700, fill=MUTE),
         text(pad, 162, "count", weight=700, fill=MUTE),
     ]
@@ -545,11 +544,79 @@ def rule() -> str:
         cx = pad + label_w + i * (col_w + gap)
         parts.append(rect(cx, 20, col_w, 168, PANEL, r=10))
         parts.append(text(cx + 14, 46, case, size=SIZE_NAME, weight=700))
-        parts.append(rect(cx + 12, 70, col_w - 24, 34, YES, r=6))
-        parts.append(text(cx + 22, 92, counts, size=SIZE_LABEL))
-        parts.append(rect(cx + 12, 132, col_w - 24, 34, NO, r=6))
-        parts.append(text(cx + 22, 154, does_not, size=SIZE_LABEL))
+        parts.append(rect(cx + 12, 70, col_w - 24, 34, ACCENT_FACE, r=6))
+        parts.append(text(cx + 22, 92, counts, weight=600))
+        parts.append(rect(cx + 12, 132, col_w - 24, 34, CARD, r=6))
+        parts.append(text(cx + 22, 154, does_not, fill=MUTE))
     return svg("".join(parts), 208)
+
+
+def breakdown() -> str:
+    """One total split into states: a single stacked bar with each count inside its segment and
+    the state's name under it, the state the page is about in the accent, the total once on top."""
+    total_label = "Release criteria · 15"
+    states = [
+        ("Met", 3, ACCENT, WHITE),
+        ("Built, never run", 6, COMPARE_1, INK),
+        ("Not met", 6, COMPARE_2, INK),
+    ]
+    total = sum(n for _, n, _, _ in states)
+    x0, span, gap = 24.0, WIDTH - 48.0, 3.0
+    parts = [text(24, 26, total_label, size=SIZE_SMALL, fill=MUTE)]
+    x = x0
+    for i, (name, n, fill, ink) in enumerate(states):
+        w = (span - gap * (len(states) - 1)) * n / total
+        parts.append(rect(x, 40, w, 36, fill, r=5))
+        parts.append(
+            text(x + w / 2, 64, str(n), size=15, weight=800, fill=ink, anchor="middle")
+        )
+        parts.append(
+            text(
+                x + 2,
+                100,
+                name,
+                weight=700 if i == 0 else 500,
+                fill=ACCENT if i == 0 else MUTE,
+            )
+        )
+        x += w + gap
+    return svg("".join(parts), 116)
+
+
+def ranking() -> str:
+    """Where a total goes: causes sorted by size, one bar each from zero, the value at the bar end,
+    the cause the page is about in the accent, the total once at the top right."""
+    rows = [  # (cause, second line, count); synthetic failed agent tasks
+        ("Never called a tool", "Answered from memory", 88),
+        ("Wrong tool chosen", "Search instead of code run", 63),
+        ("Tool error not retried", "Stopped at the first error", 39),
+        ("Answer not checked", "Result never compared", 7),
+        ("Timeout", "Hit the 15-minute limit", 4),
+    ]
+    most = max(n for _, _, n in rows)
+    bar_x0, span = 260.0, 380.0
+    parts = [corner_note(f"Failed tasks · {sum(n for _, _, n in rows)}")]
+    y = 44.0
+    for i, (cause, second, n) in enumerate(rows):
+        focus = i == 0
+        parts.append(line(24, y, WIDTH - 24, y, HAIRLINE))
+        parts.append(text(24, y + 26, cause, size=SIZE_NAME, weight=700))
+        parts.append(text(24, y + 45, second, size=SIZE_SMALL, fill=MUTE))
+        w = max(3.0, span * n / most)
+        parts.append(rect(bar_x0, y + 18, w, 16, ACCENT if focus else COMPARE_1, r=3))
+        parts.append(
+            text(
+                bar_x0 + w + 8,
+                y + 31,
+                f"{n}",
+                size=15 if focus else 13.5,
+                weight=800 if focus else 700,
+                fill=ACCENT if focus else INK,
+            )
+        )
+        y += 60
+    parts.append(line(24, y, WIDTH - 24, y, HAIRLINE))
+    return svg("".join(parts), y + 10)
 
 
 def architecture() -> str:
@@ -604,6 +671,8 @@ FORMS: dict[str, Callable[[], str]] = {
     "over-time": over_time,
     "timeline": timeline,
     "rule": rule,
+    "breakdown": breakdown,
+    "ranking": ranking,
     "architecture": architecture,
 }
 

@@ -24,8 +24,10 @@ Name the one claim the figure makes before choosing its form, then borrow the fo
 | What changed between before and after | Paired bars on one scale | Google Research Agile Deliberation, Linear CI histogram |
 | Where run time goes | Step waterfall, two runs on one scale | Linear CI job-step waterfall |
 | When each item started and how much of it came | Running totals on a date axis, totals at the line ends | Linear CI machine-time line, Gemini 3 Vending-Bench 2 line |
+| How one total splits into states | One stacked bar, counts in the segments | FT Visual Vocabulary part-to-whole bar |
+| Where a total goes, largest first | Bars sorted by size, the focus cause in the accent | Linear CI percent-reduction bars |
 | Order or overlap of periods | Lanes on a shared date axis | Anthropic three-issues postmortem timeline |
-| What counts and what does not | One panel per case, counts and does-not-count bars | Google Research Agile Deliberation |
+| What counts and what does not | One panel per case, an accent-face box and a white card | Google Research Agile Deliberation |
 | Who owns what and how requests flow | Owner panels, component cards, labelled arrows | Anthropic multi-agent research system |
 
 - Data is drawn as a chart: marks on a value or time axis that the eye compares by position or length. A table-like figure that sets large numbers in cells, with or without small bars beside them, reads as a table and is not used; values the reader will look up rather than compare go in a real table in the medium.
@@ -48,9 +50,9 @@ Name the one claim the figure makes before choosing its form, then borrow the fo
 | Muted text | `#6B7280` | Second lines, column heads, units, ticks |
 | Hairline | `#EEF0F3` | Row separators and value gridlines |
 | Panel | `#F3F4F6` | A group or owner |
-| Yes, No | `#DCFCE7`, `#FEE2E2` | Binary meaning only: counts and does not count |
+| Accent face | `#E3ECFD` | A box that holds what counts or passes; what does not is a white card |
 
-Thin marks, such as dots, ranges, and lines, of every compared item use Comparison 1 when each mark carries its own label; Comparison 2 is too light for them. Green and red mean only yes and no.
+Thin marks, such as dots, ranges, and lines, of every compared item use Comparison 1 when each mark carries its own label; Comparison 2 is too light for them. No other hue appears: a pass or fail meaning uses the accent face and a white card rather than green and red.
 
 **Type.** Pretendard for Korean and Latin, falling back to Noto Sans KR. Row and panel names 14 px, values and labels 12.5 to 13.5 px, second lines and ticks 11.5 px, nothing below 11 px at the drawn width. Bold for names and for the subject's values. No monospace except for literal code.
 

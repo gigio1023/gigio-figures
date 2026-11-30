@@ -27,8 +27,7 @@ MUTE = "#6B7280"  # second lines, column heads, units, axis ticks
 HAIRLINE = "#EEF0F3"  # row separators and value gridlines
 PANEL = "#F3F4F6"  # a group or owner on the white background
 CARD = "#FFFFFF"  # a component inside a panel
-YES = "#DCFCE7"  # binary meaning only: counts, passes
-NO = "#FEE2E2"  # binary meaning only: does not count, fails
+ACCENT_FACE = "#E3ECFD"  # a box that holds what counts or passes; what does not stays a white card
 WHITE = "#FFFFFF"
 
 SIZE_NAME = 14.0  # row names and panel names

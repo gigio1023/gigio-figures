@@ -2,7 +2,7 @@
 
 Each form borrows the layout of one public figure that makes the same kind of claim; the color, type, and number rules in [SKILL.md](../SKILL.md) replace the source's own styling. Sources were checked on 2026-11-30. The function named in each entry is in [examples.py](../scripts/examples.py), and its render is in `assets/examples/<name>.png`.
 
-Contents: [evaluation comparison](#evaluation-comparison), [point and range](#point-and-range), [score against cost](#score-against-cost), [before and after](#before-and-after), [run time and steps](#run-time-and-steps), [running totals over time](#running-totals-over-time), [order or overlap of periods](#order-or-overlap-of-periods), [decision rule](#decision-rule), [structure and flow](#structure-and-flow).
+Contents: [evaluation comparison](#evaluation-comparison), [point and range](#point-and-range), [score against cost](#score-against-cost), [before and after](#before-and-after), [run time and steps](#run-time-and-steps), [running totals over time](#running-totals-over-time), [breakdown of one total](#breakdown-of-one-total), [ranking](#ranking), [order or overlap of periods](#order-or-overlap-of-periods), [decision rule](#decision-rule), [structure and flow](#structure-and-flow).
 
 ## Evaluation comparison
 
@@ -11,7 +11,7 @@ Contents: [evaluation comparison](#evaluation-comparison), [point and range](#po
 - One row per target: its name in bold, then a gray line with its kind and denominator, such as "Public benchmark · 120 items". Every target that was scored appears, including those where a system has no runs, so the reader sees where the comparison is thin.
 - Horizontal bars, one per system in legend order, starting at zero on one scale across all rows. The subject in the accent, an earlier version of it in the accent tint, two comparison systems in the two grays.
 - The value at each bar end is a percentage only, bold in the accent for the subject. The run count appears once at the top right, such as "Pass rate · mean of 3 runs"; only a bar with a different count carries a small tag, such as "2 runs". A system without runs shows "no runs" in its place.
-- No y-axis and no gridlines. Score, cost, and time are separate figures that share the row order.
+- No y-axis and no gridlines. Score, cost, and time are separate figures, or column panels in one figure that share the row order, each panel headed by its measure and unit once, such as "Cost per finding · USD". A row where no system has a value says so once across the panels.
 
 ## Point and range
 
@@ -56,6 +56,22 @@ Contents: [evaluation comparison](#evaluation-comparison), [point and range](#po
 - The count's name written horizontally at the top left, such as "Tickets, running total", horizontal gridlines at round values, and dates every week along the bottom.
 - When totals differ by more than about 30 times, small multiples with their own y-scales replace one panel, each labelled with its scale.
 
+## Breakdown of one total
+
+`breakdown`, after the part-to-whole stacked bar in the [FT Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/tree/main/visual-vocabulary).
+
+- Use it when one total splits into a few states, such as criteria met, built but never run, and not met. More than about five states go in a ranking instead.
+- One bar across the width, a segment per state with a 3 px gap, the count inside each segment, and the state's name under its segment's left edge.
+- The state the page is about in the accent with white text; the others in the two grays with ink text, since white text on `#9AA3B2` falls below 3:1. The total once at the top left, such as "Release criteria · 15".
+
+## Ranking
+
+`ranking`, after the sorted percent bars in Linear's [CI rework post](https://linear.app/now/ci-bottleneck-reworked).
+
+- Use it for where a total goes, such as the step at which failed tasks stopped, or any one measure across many items, sorted largest first unless the items have their own order, such as pipeline stages.
+- One row per item: its name in bold and a gray second line that says what it means. One bar per row from zero, the value at the bar end.
+- The item the page is about in the accent; the others in Comparison 1. The total once at the top right, such as "Failed tasks · 201".
+
 ## Order or overlap of periods
 
 `timeline`, after the timeline in Anthropic's [postmortem of three recent issues](https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues). Use it only when the sequence or the overlap is itself the claim.
@@ -69,7 +85,7 @@ Contents: [evaluation comparison](#evaluation-comparison), [point and range](#po
 `rule`, after the in-scope and out-of-scope lists in Google Research's [Agile Deliberation](https://research.google/blog/agile-deliberation-how-ai-helps-humans-define-the-gray-areas/).
 
 - One filled panel per case with its name at the top.
-- Inside each panel, what counts sits on a pale green bar and what does not on a pale red bar, with the row meaning written once at the left.
+- Inside each panel, what counts sits in an accent-face box `#E3ECFD` with ink text and what does not in a white card with muted text. The row meaning is written once at the left, "Counts" in the accent. A case with no does-not-count row leaves the space empty; a short muted note may sit under a card.
 - At most three cases and two outcomes per figure, each bar one short noun phrase. A larger rule is split into figures or goes in a table.
 
 ## Structure and flow
