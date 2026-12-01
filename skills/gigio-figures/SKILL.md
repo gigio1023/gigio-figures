@@ -56,7 +56,7 @@ Thin marks, such as dots, ranges, and lines, of every compared item use Comparis
 
 **Type.** Pretendard for Korean and Latin, falling back to Noto Sans KR. Row and panel names 14 px, values and labels 12.5 to 13.5 px, second lines and ticks 11.5 px, nothing below 11 px at the drawn width. Bold for names and for the subject's values. No monospace except for literal code.
 
-**Text in the figure.** Noun phrases only: names, values, units, column heads, and short arrow labels. No title, sentence, or takeaway inside the image. Label marks directly; a legend appears only when labels cannot sit on the marks, as one line at the top with the subject first in bold ink. Text stays horizontal; long names call for horizontal bars.
+**Text in the figure.** Noun phrases only: names, values, units, column heads, and short arrow labels. No title, sentence, or takeaway inside the image. Label marks directly; a legend appears only when labels cannot sit on the marks, as one line at the top with the subject first in bold ink. Text stays horizontal; long names call for horizontal bars. Names in the figure follow the destination's glossary when it has one, such as a repository's terminology file: the term the surrounding text uses, and none the glossary rules out.
 
 **Numbers.** A mark carries one value, such as `67%`, never a fraction such as `12/18` beside it. Each denominator appears once: per row in the gray second line, such as "40 items", or per figure at the top right, such as "Pass rate · mean of 3 runs". Only a mark with a different count carries a small gray tag, such as "2 runs"; a system without data shows "no runs" in its place. A unit is written once, in a column head or the top-right line.
 
@@ -91,6 +91,15 @@ python3 scripts/examples.py --out <dir>          # every example form
 ```
 
 `render.py` measures the page height, then checks every label: clipped at the figure edge, overlapping another label, smaller than 11 px, or set without Pretendard. It exits 1 on any finding and confirms the PNG is exactly twice the drawn size. The check does not see a label covering a mark, a wrong color, or a figure that answers the wrong question, so open the PNG at about the width it is shown and read every label before delivering. Render again whenever a label or number changes.
+
+## Redrawing existing figures
+
+Redrawing old figures in this style changes their look, never their values.
+
+- Take each value from the source data when it exists, such as the results file or measurement record behind the figure. Without it, take only the numbers printed as labels in the old figure. Never estimate a value from a bar length or a dot position.
+- An old chart with neither source data nor number labels stays as it is. A structure or flow diagram is redrawn from the words in it. For example, a bar chart labelled 41% and 58% is redrawn from those two labels, and the same chart without labels is left alone.
+- When the old caption states a conclusion, the new caption keeps only what the figure shows and its n, and the conclusion moves into the text above the figure.
+- A set that spans several forms starts with one redrawn figure per form, shown beside its original. Draw the rest after the owner approves those.
 
 ## Gotchas
 

@@ -49,7 +49,7 @@ Every value and name in the examples is synthetic. [Forms](skills/gigio-figures/
 
 ## Repository layout
 
-- `skills/gigio-figures/SKILL.md`: forms by claim, style tokens, media, rendering
+- `skills/gigio-figures/SKILL.md`: forms by claim, style tokens, media, rendering, redrawing existing figures
 - `skills/gigio-figures/references/forms.md`: construction and source of each form
 - `skills/gigio-figures/scripts/`: `figkit.py` tokens and SVG helpers, `render.py` renderer and label check, `examples.py` one example per form
 - `skills/gigio-figures/assets/examples/`: the rendered examples
