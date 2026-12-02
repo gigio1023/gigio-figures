@@ -34,7 +34,7 @@ Name the one claim the figure makes before choosing its form, then borrow the fo
 - A lane timeline only when order or overlap is itself the claim, such as a cutover that must land before a review ends. "When each started, and how much" is the running-total chart: each line starts on its first day and ends in its total.
 - An interval claim is drawn as point and range. A rate shown without an interval, such as a mean of three runs, is a % bar that starts at zero, with its value at the bar end. A bar with an error bar on it is not used.
 - One claim per figure. Score, cost, and time are separate figures or small panels that share row order, never one axis.
-- A claim with no row here keeps the style below and borrows the form of a public figure that makes the same claim; note the source beside the figure's script.
+- A claim with no row here keeps the style below and borrows the form of a public figure that makes the same claim, such as a figure in a NeurIPS, ICLR, ICML, or ACL paper from the last two years or in a frontier lab's model report; note the source beside the figure's script.
 
 ## Style
 
@@ -57,6 +57,8 @@ Thin marks, such as dots, ranges, and lines, of every compared item use Comparis
 **Type.** Pretendard for Korean and Latin, falling back to Noto Sans KR. Row and panel names 14 px, values and labels 12.5 to 13.5 px, second lines and ticks 11.5 px, nothing below 11 px at the drawn width. Bold for names and for the subject's values. No monospace except for literal code.
 
 **Text in the figure.** Noun phrases only: names, values, units, column heads, and short arrow labels. No title, sentence, or takeaway inside the image. Label marks directly; a legend appears only when labels cannot sit on the marks, as one line at the top with the subject first in bold ink. Text stays horizontal; long names call for horizontal bars. Names in the figure follow the destination's glossary when it has one, such as a repository's terminology file: the term the surrounding text uses, and none the glossary rules out.
+
+**Read without the page.** A figure gets copied into slides, threads, and other pages without the text around it, so the image alone says what is compared, on what metric, and in what unit. A model appears under its full published name and variant, such as `Claude Opus 5.5` or `Gemma 3 27B IT (FP8)`, never a size or nickname; a system under its product or version name. Run IDs, experiment aliases, PR numbers, internal codenames, and run dates stay out of the image. The top-right line or column head names the metric with its unit, such as "Median latency (s) · 500 requests", and a legend entry uses the same full name as the text.
 
 **Numbers.** A mark carries one value, such as `67%`, never a fraction such as `12/18` beside it. Each denominator appears once: per row in the gray second line, such as "40 items", or per figure at the top right, such as "Pass rate · mean of 3 runs". Only a mark with a different count carries a small gray tag, such as "2 runs"; a system without data shows "no runs" in its place. A unit is written once, in a column head or the top-right line.
 
@@ -90,7 +92,7 @@ python3 scripts/render.py report.html --pdf      # also print the page to PDF
 python3 scripts/examples.py --out <dir>          # every example form
 ```
 
-`render.py` measures the page height, then checks every label: clipped at the figure edge, overlapping another label, smaller than 11 px, or set without Pretendard. It exits 1 on any finding and confirms the PNG is exactly twice the drawn size. The check does not see a label covering a mark, a wrong color, or a figure that answers the wrong question, so open the PNG at about the width it is shown and read every label before delivering. Render again whenever a label or number changes.
+`render.py` measures the page height, then checks every label: clipped at the figure edge, overlapping another label, smaller than 11 px, or set without Pretendard. It exits 1 on any finding and confirms the PNG is exactly twice the drawn size. The check does not see a label covering a mark, a wrong color, or a figure that answers the wrong question, so open the PNG at about the width it is shown and read every label before delivering, as someone who has only the image: what is compared, on what metric and unit, and which mark is the subject. Render again whenever a label or number changes.
 
 ## Redrawing existing figures
 
