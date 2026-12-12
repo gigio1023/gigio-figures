@@ -2,7 +2,7 @@
 """Render figure HTML pages to 2x PNG with headless Chrome and check the text in them.
 
 For each page: open it once to measure its height and check every SVG text box (clipped at the
-figure edge, overlapping another label, smaller than 11 px, or set without Pretendard), then take
+figure edge, overlapping another label, smaller than 11 px, or missing a required font), then take
 a screenshot at device scale 2 and confirm the PNG is exactly twice the measured size.
 
 Usage:
@@ -31,15 +31,18 @@ from pathlib import Path
 
 CHECK_SCRIPT = r"""
 <script>
-const FONT_NAME = 'Pretendard';
 document.fonts.ready.then(() => {
   const out = {width: Math.ceil(document.documentElement.scrollWidth),
                height: Math.ceil(document.body.getBoundingClientRect().height), issues: []};
   const ctx = document.createElement('canvas').getContext('2d');
   const sample = 'Figure 0123 가나다';
   const widthIn = font => { ctx.font = `40px ${font}`; return ctx.measureText(sample).width; };
-  if (['monospace', 'serif'].some(base => widthIn(base) === widthIn(`${FONT_NAME}, ${base}`))) {
-    out.issues.push(`${FONT_NAME} is not installed; labels fell back to another font`);
+  const required = new Set([...document.querySelectorAll('svg[data-required-font]')]
+    .map(svg => svg.dataset.requiredFont));
+  for (const family of required) {
+    if (['monospace', 'serif'].every(base => widthIn(base) === widthIn(`"${family}", ${base}`))) {
+      out.issues.push(`Required font unavailable: ${family}`);
+    }
   }
   const boxes = [...document.querySelectorAll('svg text')].map(t => ({
     s: t.textContent.trim(), r: t.getBoundingClientRect(),

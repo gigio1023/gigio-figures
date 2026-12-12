@@ -1,6 +1,6 @@
-"""Shared tokens and SVG helpers for figures in the Gigio Figures style.
+"""Example tokens and SVG helpers for figures.
 
-Every figure is one inline SVG on an opaque white background, drawn at the width it is read at
+Each example is one inline SVG on an opaque white background, drawn at the width it is read at
 and rendered at 2x by render.py. Import this module from a figure script that sits beside it, or
 run that script with PYTHONPATH pointing at this directory. Python 3.10+, standard library only.
 """
@@ -73,7 +73,9 @@ def text(
 
 
 def rect(x: float, y: float, w: float, h: float, fill: str, *, r: float = 0) -> str:
-    return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{r}" fill="{fill}"/>'
+    if w == 0 or h == 0:
+        return ""
+    return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w}" height="{h:.1f}" rx="{r}" fill="{fill}"/>'
 
 
 def line(
@@ -134,15 +136,23 @@ def corner_note(s: str, *, y: float = 26, width: float = WIDTH) -> str:
     return text(width - 24, y, s, size=SIZE_SMALL, fill=MUTE, anchor="end")
 
 
-def svg(body: str, height: float, *, width: float = WIDTH) -> str:
-    """One SVG element with the white background baked in. Paste it into an artifact or a report page
-    as is, or wrap it with page() to render a PNG."""
+def svg(
+    body: str,
+    height: float,
+    *,
+    width: float = WIDTH,
+    font: str = FONT,
+    background: str = WHITE,
+    required_font: str | None = None,
+) -> str:
+    """Set the destination font stack and background. Optionally check one required face."""
+    font_check = f' data-required-font="{esc(required_font)}"' if required_font else ""
     h = round(height)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{h}" '
-        f'viewBox="0 0 {width} {h}" font-family="{esc(FONT)}" '
+        f'viewBox="0 0 {width} {h}" font-family="{esc(font)}"{font_check} '
         f'style="font-variant-ligatures:none;max-width:100%;height:auto">'
-        f"{rect(0, 0, width, h, WHITE)}{body}</svg>"
+        f"{rect(0, 0, width, h, esc(background))}{body}</svg>"
     )
 
 

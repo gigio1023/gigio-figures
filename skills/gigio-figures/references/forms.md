@@ -1,6 +1,6 @@
 # Forms
 
-Each form borrows the layout of one public figure that makes the same kind of claim; the color, type, and number rules in [SKILL.md](../SKILL.md) replace the source's own styling. Sources were checked on 2026-11-30. The function named in each entry is in [examples.py](../scripts/examples.py), and its render is in `assets/examples/<name>.png`.
+The layouts below describe the synthetic examples in [examples.py](../scripts/examples.py). Adapt the chart type, palette, dimensions, typography and annotation to the destination. The public figures are design references. They supply no measurements for these examples.
 
 Contents: [evaluation comparison](#evaluation-comparison), [point and range](#point-and-range), [score against cost](#score-against-cost), [before and after](#before-and-after), [run time and steps](#run-time-and-steps), [running totals over time](#running-totals-over-time), [breakdown of one total](#breakdown-of-one-total), [ranking](#ranking), [order or overlap of periods](#order-or-overlap-of-periods), [decision rule](#decision-rule), [structure and flow](#structure-and-flow).
 
@@ -8,6 +8,7 @@ Contents: [evaluation comparison](#evaluation-comparison), [point and range](#po
 
 `comparison`, after the evaluation bars in Google's [Gemini 3 launch](https://blog.google/products/gemini/gemini-3/) and Anthropic's [Claude Opus 4.5 launch](https://www.anthropic.com/news/claude-opus-4-5): the subject first and in its own color, competitors in neutrals, values printed on the bars, no y-axis.
 
+- Check measured zero, a tiny positive value and missing data separately. A zero gets a label and no bar. Keep proportional widths even below a pixel. An undefined rate gets a reason such as “no runs”.
 - One row per target: its name in bold, then a gray line with its kind and denominator, such as "Public benchmark · 120 items". Every target that was scored appears, including those where a system has no runs, so the reader sees where the comparison is thin.
 - Horizontal bars, one per system in legend order, starting at zero on one scale across all rows. The subject in the accent, an earlier version of it in the accent tint, two comparison systems in the two grays.
 - The value at each bar end is a percentage only, bold in the accent for the subject. The run count appears once at the top right, such as "Pass rate · mean of 3 runs"; only a bar with a different count carries a small tag, such as "2 runs". A system without runs shows "no runs" in its place.
@@ -50,16 +51,16 @@ Contents: [evaluation comparison](#evaluation-comparison), [point and range](#po
 
 `over_time`, after the end-labelled lines in Linear's [CI rework post](https://linear.app/now/ci-bottleneck-reworked) and the Vending-Bench 2 line chart in Google's [Gemini 3 launch](https://blog.google/products/gemini/gemini-3/).
 
-- Use it for "when did each kind first appear and how much of it came". Each item is a running total on one date axis: the line starts with a dot on its first day, and its height at the right end is its total.
-- The key date, such as a release or an advisory, is a dashed gray reference line with its name and date at the top. It is the only dashed line.
-- Each line ends in its total and name on one line: the total bold, the name after it. The item the page is about in the accent with a heavier line; the others in gray.
-- The count's name written horizontally at the top left, such as "Tickets, running total", horizontal gridlines at round values, and dates every week along the bottom.
+- Plot the observed count at each sample date. In this daily example, connect only consecutive dates. A single observation on the last day gets one dot. Leave missing dates empty.
+- Label the last observed point with the count and series name. Mark the release date separately. The first observation need not be the first occurrence.
+- Use one shared date axis. Distinguish series by shape, direct labels or separate panels when color alone is ambiguous.
 - When totals differ by more than about 30 times, small multiples with their own y-scales replace one panel, each labelled with its scale.
 
 ## Breakdown of one total
 
 `breakdown`, after the part-to-whole stacked bar in the [FT Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/tree/main/visual-vocabulary).
 
+- Derive the total from mutually exclusive counts. Use a list of counts when the total is zero or a label cannot fit in a segment.
 - Use it when one total splits into a few states, such as criteria met, built but never run, and not met. More than about five states go in a ranking instead.
 - One bar across the width, a segment per state with a 3 px gap, the count inside each segment, and the state's name under its segment's left edge.
 - The state the page is about in the accent with white text; the others in the two grays with ink text, since white text on `#9AA3B2` falls below 3:1. The total once at the top left, such as "Release criteria · 15".

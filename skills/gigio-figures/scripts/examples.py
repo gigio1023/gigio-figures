@@ -2,7 +2,7 @@
 """Draw one example of each form in references/forms.md and render it with render.py.
 
 Every value and name here is synthetic. To make a figure, copy the function for the form, replace
-its data and labels, and keep the tokens and helpers from figkit.
+its data and labels, and adapt the example colors and layout to the destination.
 
 Usage:
     python3 examples.py --out <dir> [--only comparison intervals ...] [--html-only]
@@ -71,13 +71,17 @@ def comparison() -> str:
         parts.append(text(24, y + 31, detail, size=SIZE_SMALL, fill=MUTE))
         for i, result in enumerate(results):
             by = y + i * (bar_h + gap)
-            if result is None:
+            if result is None or result[1] == 0:
                 parts.append(
                     text(bar_x0, by + 10, "no runs", size=SIZE_SMALL, fill=MUTE)
                 )
                 continue
             percent, runs = result
-            w = max(3.0, span * percent / 100)  # bars start at zero
+            if not 0 <= percent <= 100 or runs < 0:
+                raise ValueError(
+                    "Expected a percentage in [0, 100] and a positive run count"
+                )
+            w = span * percent / 100
             parts.append(rect(bar_x0, by, w, bar_h, systems[i][1], r=3))
             label, size, weight = (
                 f"{percent}%",
@@ -236,7 +240,7 @@ def before_after() -> str:
     rows = [("Build", 14.2, 6.1), ("Test suite", 9.8, 4.4), ("Deploy", 6.5, 5.9)]
     top = max(max(b, a) for _, b, a in rows)
     bar_x0, bar_x1 = 150.0, 620.0
-    scale = (bar_x1 - bar_x0) / top
+    scale = (bar_x1 - bar_x0) / top if top else 0
     parts = [
         legend([("After", ACCENT), ("Before", COMPARE_1)]),
         corner_note("Minutes, lower is better"),
@@ -279,7 +283,7 @@ def waterfall() -> str:
     ]
     longest = max(sum(s for _, s in steps) for _, _, steps in runs)
     bar_x0, bar_x1 = 120.0, 610.0
-    scale = (bar_x1 - bar_x0) / longest
+    scale = (bar_x1 - bar_x0) / longest if longest else 0
 
     def duration(seconds: int) -> str:
         return (
@@ -310,7 +314,7 @@ def waterfall() -> str:
                 rect(
                     bar_x0 + start * scale,
                     y + 5,
-                    max(seconds * scale, 3),
+                    seconds * scale,
                     16,
                     ACCENT if focus else COMPARE_2,
                     r=3,
@@ -332,11 +336,53 @@ def waterfall() -> str:
     return svg("".join(parts), y - 20)
 
 
-def over_time() -> str:
-    """When each item started and how much of it came: running totals on a shared date axis. Each
-    line starts at its first day, the key date is a labelled reference line, and each line ends in
-    its total and name. The line the page is about takes the accent; the others are gray."""
-    days, top = 31, 1500
+def over_time(
+    series: list[tuple[str, list[tuple[int, int]], bool]] | None = None,
+) -> str:
+    """Running totals at observed dates in March. Leave gaps between disconnected samples."""
+    if series is None:
+        # Each point is a synthetic (day, observed cumulative count) pair.
+        series = [
+            (
+                "Sign-in failures",
+                [
+                    (4, 48),
+                    (5, 261),
+                    (6, 410),
+                    (8, 690),
+                    (15, 1090),
+                    (22, 1190),
+                    (29, 1220),
+                    (30, 1230),
+                    (31, 1240),
+                ],
+                True,
+            ),
+            (
+                "Duplicate charges",
+                [
+                    (9, 20),
+                    (10, 60),
+                    (15, 202),
+                    (22, 303),
+                    (29, 360),
+                    (30, 370),
+                    (31, 380),
+                ],
+                False,
+            ),
+            (
+                "Export timeouts",
+                [(12, 10), (15, 31), (22, 70), (29, 85), (30, 88), (31, 90)],
+                False,
+            ),
+        ]
+    days = 31
+    peak = max((count for _, points, _ in series for _, count in points), default=0)
+    step = max(
+        1, math.ceil(peak / 3 / 100) * 100 if peak >= 300 else math.ceil(peak / 3)
+    )
+    top = 3 * step
     px0, px1, py0, py1 = 64.0, 500.0, 64.0, 284.0
 
     def px(day: float) -> float:
@@ -345,20 +391,8 @@ def over_time() -> str:
     def py(count: float) -> float:
         return py1 - (py1 - py0) * count / top
 
-    def running(start: int, total: int, tau: float) -> list[tuple[int, float]]:
-        scale = 1 - math.exp(-(days - start) / tau)
-        return [
-            (d, total * (1 - math.exp(-(d - start) / tau)) / scale)
-            for d in range(start, days + 1)
-        ]
-
-    series = [  # (item, first day, total, curve, focus); synthetic support tickets after a release
-        ("Sign-in failures", 4, 1240, 5.0, True),
-        ("Duplicate charges", 9, 380, 9.0, False),
-        ("Export timeouts", 12, 90, 12.0, False),
-    ]
     parts = [text(24, 26, "Tickets, running total", size=SIZE_SMALL, fill=MUTE)]
-    for v in range(0, top + 1, 500):
+    for v in range(0, top + 1, step):
         parts.append(line(px0, py(v), px1, py(v), HAIRLINE))
         parts.append(
             text(
@@ -381,26 +415,43 @@ def over_time() -> str:
             px(4) + 6, py0 - 10, "Release, Mar 4", size=SIZE_SMALL, weight=600, fill=INK
         )
     )
-    for name, start, total, tau, focus in series:
+    for index, (name, points, focus) in enumerate(series):
+        if not points:
+            raise ValueError(f"Missing observations for {name}")
         color = ACCENT if focus else COMPARE_1
-        points = running(start, total, tau)
-        path = " ".join(
-            f"{'M' if i == 0 else 'L'}{px(d):.1f} {py(c):.1f}"
-            for i, (d, c) in enumerate(points)
-        )
-        parts.append(
-            f'<path d="{path}" fill="none" stroke="{color}" stroke-width="{2.5 if focus else 2}" '
-            f'stroke-linejoin="round"/>'
-        )
-        parts.append(
-            circle(px(start), py(0), 5.5 if focus else 4.5, color)
-        )  # first day on the axis
+        previous = None
+        for day, count in points:
+            if not 1 <= day <= days or count < 0:
+                raise ValueError("Expected a March date and a nonnegative count")
+            if previous is not None:
+                last_day, last_count = previous
+                if day <= last_day or count < last_count:
+                    raise ValueError(
+                        "Expected increasing dates and nondecreasing totals"
+                    )
+                if day == last_day + 1:
+                    parts.append(
+                        line(
+                            px(last_day),
+                            py(last_count),
+                            px(day),
+                            py(count),
+                            color,
+                            width=2,
+                        )
+                    )
+            if index % 2:
+                parts.append(rect(px(day) - 3, py(count) - 3, 6, 6, color))
+            else:
+                parts.append(circle(px(day), py(count), 4 if focus else 3.5, color))
+            previous = day, count
+        end, total = points[-1]
         value = f"{total:,}"
         size, weight = (15.0, 800) if focus else (13.0, 700)
         y_end = py(total) + 5
         parts.append(
             text(
-                px1 + 10,
+                px(end) + 10,
                 y_end,
                 value,
                 size=size,
@@ -410,7 +461,7 @@ def over_time() -> str:
         )
         parts.append(
             text(
-                px1 + 16 + text_width(value, size, weight=weight),
+                px(end) + 16 + text_width(value, size, weight=weight),
                 y_end,
                 name,
                 weight=600 if focus else 500,
@@ -554,7 +605,6 @@ def rule() -> str:
 def breakdown() -> str:
     """One total split into states: a single stacked bar with each count inside its segment and
     the state's name under it, the state the page is about in the accent, the total once on top."""
-    total_label = "Release criteria · 15"
     states = [
         ("Met", 3, ACCENT, WHITE),
         ("Built, never run", 6, COMPARE_1, INK),
@@ -562,10 +612,21 @@ def breakdown() -> str:
     ]
     total = sum(n for _, n, _, _ in states)
     x0, span, gap = 24.0, WIDTH - 48.0, 3.0
-    parts = [text(24, 26, total_label, size=SIZE_SMALL, fill=MUTE)]
+    parts = [text(24, 26, f"Release criteria · {total}", size=SIZE_SMALL, fill=MUTE)]
+    # When an inside label cannot fit, list all counts on separate lines.
+    available = span - gap * (len(states) - 1)
+    if not total or any(
+        available * n / total
+        < max(text_width(name, SIZE_LABEL), text_width(str(n), 15)) + 12
+        for name, n, _, _ in states
+    ):
+        for i, (name, n, _, _) in enumerate(states):
+            parts.append(text(24, 52 + i * 22, f"{name} · {n}"))
+        return svg("".join(parts), 52 + len(states) * 22)
+
     x = x0
     for i, (name, n, fill, ink) in enumerate(states):
-        w = (span - gap * (len(states) - 1)) * n / total
+        w = available * n / total
         parts.append(rect(x, 40, w, 36, fill, r=5))
         parts.append(
             text(x + w / 2, 64, str(n), size=15, weight=800, fill=ink, anchor="middle")
@@ -602,7 +663,7 @@ def ranking() -> str:
         parts.append(line(24, y, WIDTH - 24, y, HAIRLINE))
         parts.append(text(24, y + 26, cause, size=SIZE_NAME, weight=700))
         parts.append(text(24, y + 45, second, size=SIZE_SMALL, fill=MUTE))
-        w = max(3.0, span * n / most)
+        w = span * n / most if most else 0
         parts.append(rect(bar_x0, y + 18, w, 16, ACCENT if focus else COMPARE_1, r=3))
         parts.append(
             text(
