@@ -1,8 +1,13 @@
 # Forms
 
-The layouts below describe the synthetic examples in [examples.py](../scripts/examples.py). Adapt the chart type, palette, dimensions, typography and annotation to the destination. The public figures are design references. They supply no measurements for these examples.
+The layouts below use synthetic examples. [examples.py](../scripts/examples.py) generates the charts and architecture diagrams. Adapt the chart type, palette, dimensions, typography and annotation to the destination. The public figures are design references. They supply no measurements for these examples.
 
-Contents: [evaluation comparison](#evaluation-comparison), [point and range](#point-and-range), [score against cost](#score-against-cost), [before and after](#before-and-after), [run time and steps](#run-time-and-steps), [running totals over time](#running-totals-over-time), [breakdown of one total](#breakdown-of-one-total), [ranking](#ranking), [order or overlap of periods](#order-or-overlap-of-periods), [decision rule](#decision-rule), [structure and flow](#structure-and-flow).
+## Contents
+
+- [Technical views](#technical-views), [structure and flow](#structure-and-flow) and [overview and detail views](#overview-and-detail-views)
+- [Evaluation comparison](#evaluation-comparison), [point and range](#point-and-range), [score against cost](#score-against-cost) and [before and after](#before-and-after)
+- [Run time and steps](#run-time-and-steps), [running totals over time](#running-totals-over-time) and [order or overlap of periods](#order-or-overlap-of-periods)
+- [Breakdown of one total](#breakdown-of-one-total), [ranking](#ranking) and [decision rule](#decision-rule)
 
 ## Evaluation comparison
 
@@ -33,6 +38,8 @@ Contents: [evaluation comparison](#evaluation-comparison), [point and range](#po
 - Horizontal gridlines only. Time against score is the same form with time on the x-axis, as a separate figure.
 
 ## Before and after
+
+Use this form for comparable **measurements**. For a change to a structure, sequence or set of properties, see [technical views](#technical-views).
 
 `before_after`, after the paired bars in Google Research's [Agile Deliberation](https://research.google/blog/agile-deliberation-how-ai-helps-humans-define-the-gray-areas/) and the histogram in Linear's [CI rework post](https://linear.app/now/ci-bottleneck-reworked).
 
@@ -89,11 +96,40 @@ Contents: [evaluation comparison](#evaluation-comparison), [point and range](#po
 - Inside each panel, what counts sits in an accent-face box `#E3ECFD` with ink text and what does not in a white card with muted text. The row meaning is written once at the left, "Counts" in the accent. A case with no does-not-count row leaves the space empty; a short muted note may sit under a card.
 - At most three cases and two outcomes per figure, each bar one short noun phrase. A larger rule is split into figures or goes in a table.
 
+## Technical views
+
+Pick the view that lets the reader answer the primary question directly. Retain the requested detail in the document. Keep exceptions that could change the answer beside the relevant element.
+
+| Reader question | View | What stays aligned |
+|---|---|---|
+| Which settings changed? | Table with previous and current values | One property per row |
+| Which connection changed? | Paired diagrams | Same component positions, changed link marked in place |
+| What do these roles share? | One common element with a labelled grouping or connections | Peer roles at the same level |
+| When can work resume? | Aligned lanes | Same reference event across lanes |
+| Who acts next? | Sequence or swimlanes | Participants and message order |
+
+In the [paired lanes example](../assets/examples/typing.svg), an editor may block typing until a preview finishes rendering. In a later version, typing can resume while the preview renders. Align the start and completion of rendering in both rows and mark when typing is available. State that the drawing shows order only. Keep measured latency and implementation settings in their own text or table. For the separate question of which clients share the renderer, show the renderer once.
+
+A list of old problems and a list of new components can suggest false matches. Pair them only when the source connects them. Use arrows for a specific event, dependency or transfer a reader can name. Label what moves or what one element does to another. Keep shared implementation distinct from shared runtime state.
+
+For a new relationship or a style study, inspect a relevant original figure at reading size. Borrow the alignment, emphasis or order of disclosure that solves the same problem. Carry over only those decisions. Leave out the source’s brand palette, decorative framing, corner radii and UI styling. Use the destination typography and verified facts. Skip a fresh search when an existing example fits.
+
+- In [Anthropic's Rust migration, figure 2](https://www.anthropic.com/research/migrating-api-to-rust), both versions follow the same sequence. The three crossings are marked at the boundaries. Later diagrams isolate individual feedback loops while keeping the others in view.
+- In [OpenAI's Performance Factory](https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/), the workflow identifies the participant at each step. For a static export, keep the handoff visible without playback.
+
 ## Structure and flow
 
-`architecture`, after the architecture figure in Anthropic's [multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system).
+The [architecture example](../assets/examples/architecture.png) borrows the division of responsibilities from [Anthropic’s multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) and the group outlines and open arrowheads from the [AWS architecture toolkit](https://aws.amazon.com/architecture/icons/). The symbols are original and need no downloads.
 
-- Each owner, such as a client, a service, or a team, is a large filled panel without an outline, its name at the top left in gray.
-- Components are white cards. The component the page is about is the only accent card, with white text.
-- Flow runs left to right from the actor. Arrows are thin and gray with open heads and a short noun label; a dashed arrow marks an optional or conditional path.
-- About a dozen components fit at 720 px. A larger structure is split by owner into separate figures that share card positions.
+- Draw a boundary only when it explains ownership, deployment or a shared responsibility. Name that relationship if readers might mistake shared code for shared runtime state. Use service logos only when the source identifies the provider and service.
+- Place the client outside the backend. Separate the request and report arrows, mark optional memory access with a dashed arrow and give the three parallel tasks a common branch. Keep vertical connectors clear of the label beneath each icon.
+- Keep text off group borders. Move long explanations to the caption. For a single relationship, a direct connection and short label can be enough.
+
+## Overview and detail views
+
+In the [release notes overview](../assets/examples/release-notes.png), four boundaries organize thirteen components. Three sources feed one draft. A missing citation sends the draft back for revision. An editor approves publication to two channels. The two details in [release_notes.py](../scripts/release_notes.py) reuse the same components and routes.
+
+- [Collection and storage](../assets/examples/collection.png) ends at 결과 취합, where the three inputs meet. The extra space lets the diagram label both the requests and the results.
+- [Review and publication](../assets/examples/publication.png) starts with 결과 취합 just outside the review boundary. Keep the revision loop and the approval condition visible so the reader can tell which drafts reach the queue.
+
+At 720 CSS px the overview fits. At 540 CSS px its smallest label falls below 9 px. Use the two detail views at that width. On narrower screens, lay out the flow vertically and check again. Keep the labels, symbols and direction of each transfer consistent. In an interactive document, let readers switch between the overview and details. In print, place the details next to the discussion they support.

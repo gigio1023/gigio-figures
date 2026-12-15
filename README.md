@@ -1,6 +1,6 @@
 # gigio-figures
 
-Use `gigio-figures` to draw or check a chart, diagram or evaluation figure for a particular document. Start from the question, data and destination. Keep the document’s own visual language, figure generator and accessibility requirements. The eleven SVG examples offer layouts to adapt, including a common blue palette for projects that want it.
+Use `gigio-figures` to draw or check a chart, diagram or evaluation figure for a particular document. Start from the question, data and destination. Keep the document’s own visual language, figure generator and accessibility requirements. Architecture diagrams use thin group outlines, monochrome symbols and labelled arrows. Dense workflows can be split into an overview and detailed views with the same handoff.
 
 The skill checks whether labels, units, denominators and observed values survive export. The report or researcher determines the claim, comparison set and uncertainty method.
 
@@ -22,17 +22,25 @@ Example requests
 Chart these eval results for the Notion page.
 이 결과를 노션에 넣을 그림으로 그려줘.
 Redraw the figures in this report in one style.
+시스템 구성도를 그리고 복잡한 부분은 상세도로 나눠줘.
 ```
 
 Run the examples from `skills/gigio-figures/`.
 
 ```bash
 python3 scripts/examples.py --out /tmp/figures      # every example form, HTML and 2x PNG
+python3 scripts/examples.py --out /tmp/figures --only release-notes collection publication
 python3 scripts/render.py figure.html               # render and check one figure page
 python3 scripts/render.py report.html --pdf         # also print a report page to PDF
 ```
 
-`render.py` measures each page, flags clipped, overlapping or small SVG labels, checks explicitly required fonts and confirms the PNG is twice the drawn size.
+`render.py` measures each page, flags clipped or overlapping SVG labels and text smaller than 11 CSS px at the rendered scale, checks explicitly required fonts and confirms the PNG is twice the drawn size.
+
+## Release notes workflow
+
+![Three sources feed one draft. Missing citations cause a revision. Approved notes reach the site and subscribers through a queue.](skills/gigio-figures/assets/examples/release-notes.png)
+
+The [collection and storage](skills/gigio-figures/assets/examples/collection.png) and [review and publication](skills/gigio-figures/assets/examples/publication.png) views share one handoff. The folder labelled 결과 취합 marks the collected material in both diagrams. Rendering this example requires a font with Korean glyphs.
 
 ## Forms
 
@@ -45,13 +53,13 @@ Every value and name in the examples is synthetic. [Forms](skills/gigio-figures/
 | ![Build, test, and deploy minutes before and after](skills/gigio-figures/assets/examples/before-after.png)<br>**Before and after.** Paired bars on one scale, the good direction stated once. | ![CI steps of two runs on one time scale](skills/gigio-figures/assets/examples/waterfall.png)<br>**Run time and steps.** Each step starts where the previous one ended. |
 | ![Three workstreams on a shared date axis with a cutover event](skills/gigio-figures/assets/examples/timeline.png)<br>**Order or overlap of periods.** Only when the sequence is the claim. | ![What counts as a solved task for three task kinds](skills/gigio-figures/assets/examples/rule.png)<br>**Decision rule.** Counts and does not count, per case. |
 | ![Fifteen release criteria split into met, built but never run, and not met](skills/gigio-figures/assets/examples/breakdown.png)<br>**Breakdown of one total.** One stacked bar, counts in the segments. | ![Failed tasks by the step where they stopped, largest first](skills/gigio-figures/assets/examples/ranking.png)<br>**Ranking.** Where a total goes, largest first. |
-| ![Client and backend panels with a lead agent, memory, and subagents](skills/gigio-figures/assets/examples/architecture.png)<br>**Structure and flow.** Owner panels, white cards, one accent card. | |
+| ![A client sends a request to a backend containing a lead agent, memory and three subagents](skills/gigio-figures/assets/examples/architecture.png)<br>**Structure and flow.** One ownership boundary, direct labels and a branch for parallel work. | ![Typing can resume before the preview finishes rendering](skills/gigio-figures/assets/examples/typing.svg)<br>**Event order.** The same completion marker anchors both rows. |
 
 ## Repository layout
 
 - `skills/gigio-figures/SKILL.md`: figure selection, data integrity, rendering and redrawing
 - `skills/gigio-figures/references/forms.md`: construction and source of each form
-- `skills/gigio-figures/scripts/`: `figkit.py` tokens and SVG helpers, `render.py` renderer and label check, `examples.py` one example per form
+- `skills/gigio-figures/scripts/`: `figkit.py` tokens and SVG helpers, `render.py` renderer and label check, `examples.py` example generator, `release_notes.py` shared layouts for the workflow
 - `skills/gigio-figures/assets/examples/`: the rendered examples
 - `.claude/`, `.codex/`, `.cursor/`, `.gemini/`: harness installation guides
 

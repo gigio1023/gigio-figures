@@ -44,10 +44,16 @@ document.fonts.ready.then(() => {
       out.issues.push(`Required font unavailable: ${family}`);
     }
   }
-  const boxes = [...document.querySelectorAll('svg text')].map(t => ({
-    s: t.textContent.trim(), r: t.getBoundingClientRect(),
-    svg: t.ownerSVGElement.getBoundingClientRect(),
-    size: parseFloat(getComputedStyle(t).fontSize)}));
+  const boxes = [...document.querySelectorAll('svg text')].map(t => {
+    // Map the local em height through the viewBox and any transforms into CSS pixels.
+    const matrix = t.getScreenCTM();
+    const scale = matrix ? Math.hypot(matrix.c, matrix.d) : 1;
+    return {
+      s: t.textContent.trim(), r: t.getBoundingClientRect(),
+      svg: t.ownerSVGElement.getBoundingClientRect(),
+      size: parseFloat(getComputedStyle(t).fontSize) * scale
+    };
+  });
   for (const b of boxes) {
     if (b.r.left < b.svg.left - 0.5 || b.r.right > b.svg.right + 0.5 ||
         b.r.top < b.svg.top - 0.5 || b.r.bottom > b.svg.bottom + 0.5) {

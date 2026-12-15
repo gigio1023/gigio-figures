@@ -16,11 +16,11 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
+import release_notes
 from figkit import (
     ACCENT,
     ACCENT_FACE,
     ACCENT_TINT,
-    ARROW_DEFS,
     CARD,
     COMPARE_1,
     COMPARE_2,
@@ -33,7 +33,6 @@ from figkit import (
     SIZE_SMALL,
     WHITE,
     WIDTH,
-    arrow,
     circle,
     corner_note,
     legend,
@@ -681,46 +680,78 @@ def ranking() -> str:
 
 
 def architecture() -> str:
-    """Structure and flow: owners as filled panels without outlines, components as white cards, the
-    component in focus as the only accent card, thin gray arrows with short noun labels."""
+    """An ownership boundary and six components with original, provider-neutral symbols."""
+    ink, boundary = "#232f3e", "#ca5600"
     parts = [
-        ARROW_DEFS,
-        rect(20, 20, 164, 250, PANEL, r=14),
-        text(36, 44, "Client", weight=700, fill=MUTE),
-        rect(204, 20, 496, 250, PANEL, r=14),
-        text(220, 44, "Backend", weight=700, fill=MUTE),
+        "<title>Client and backend responsibilities</title>",
+        (
+            "<desc>The web app sends a request to the lead agent and receives its report. "
+            "The backend contains the lead agent, optional memory access and three subagents.</desc>"
+        ),
+        (
+            '<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" '
+            'markerWidth="7" markerHeight="7" orient="auto">'
+            f'<path d="M1 1L9 5L1 9" stroke="{ink}" stroke-width="1.5" fill="none"/>'
+            "</marker></defs>"
+        ),
+        f'<rect x="163" y="18" width="537" height="330" fill="none" stroke="{boundary}" stroke-width="1.5"/>',
+        rect(163, 18, 36, 36, boundary),
+        '<path d="M176 30l-6 6 6 6m10-12 6 6-6 6m-3-16-4 20" fill="none" stroke="white" stroke-width="2"/>',
+        text(211, 42, "Backend", size=18, weight=650, fill=ink),
     ]
 
-    def card(x: float, y: float, w: float, label: str, focus: bool = False) -> None:
-        parts.append(rect(x, y, w, 46, ACCENT if focus else CARD, r=10))
+    def label(x: int, y: int, name: str, size: int = 16, weight: int = 450) -> None:
         parts.append(
-            text(
-                x + w / 2,
-                y + 28,
-                label,
-                size=13.5,
-                weight=700 if focus else 600,
-                fill=WHITE if focus else INK,
-                anchor="middle",
-            )
+            text(x, y, name, size=size, weight=weight, fill=ink, anchor="middle")
         )
 
-    card(40, 96, 124, "Web app")
-    card(320, 96, 160, "Lead agent", focus=True)
-    card(548, 96, 132, "Memory")
-    for i in range(3):
-        card(220 + i * 164, 200, 132, "Subagent")
-    parts.append(arrow("M164 110 H316"))
-    parts.append(text(240, 102, "Request", size=SIZE_SMALL, fill=MUTE, anchor="middle"))
-    parts.append(arrow("M320 132 H168"))
-    parts.append(text(240, 150, "Report", size=SIZE_SMALL, fill=MUTE, anchor="middle"))
-    parts.append(arrow("M480 119 H544", dash="4 4"))
-    parts.append(
-        text(514, 88, "Read, write", size=SIZE_SMALL, fill=MUTE, anchor="middle")
+    def symbol(x: int, y: int, path: str) -> None:
+        parts.append(
+            f'<path transform="translate({x} {y})" d="{path}" fill="none" '
+            f'stroke="{ink}" stroke-width="2.2"/>'
+        )
+
+    def link(path: str, optional: bool = False) -> None:
+        dash = ' stroke-dasharray="6 5"' if optional else ""
+        parts.append(
+            f'<path d="{path}" fill="none" stroke="{ink}" stroke-width="1.5"'
+            f' marker-end="url(#head)"{dash}/>'
+        )
+
+    symbol(
+        78, 102, "M-24-18H24V18H-24Z M-24-7H24 M-19-12H-16M-13-12H-10 M-15 1H10M-15 8H0"
     )
-    for i in range(3):
-        parts.append(arrow(f"M400 142 V170 H{220 + i * 164 + 66} V196"))
-    return svg("".join(parts), 290)
+    label(78, 150, "Web app", 18, 600)
+    label(78, 173, "Client")
+    symbol(
+        430,
+        102,
+        "M-9-23H9V-9H-9Z M0-9V10 M-18 10V0H18V10 "
+        "M-23 10h10v10h-10Z M-5 10h10v10h-10Z M13 10h10v10H13Z",
+    )
+    label(430, 150, "Lead agent", 18, 600)
+    symbol(
+        613,
+        102,
+        "M-18-15a18 7 0 1 0 36 0a18 7 0 1 0 -36 0V15a18 7 0 0 0 36 0V-15 "
+        "M-18 0a18 7 0 0 0 36 0",
+    )
+    label(613, 150, "Memory", 18, 600)
+    label(268, 82, "Request")
+    link("M114 92H395")
+    link("M395 112H114")
+    label(268, 137, "Report")
+    label(524, 90, "Read, write")
+    link("M465 102H583", optional=True)
+
+    parts.append(line(430, 164, 430, 207, ink, width=1.5))
+    label(464, 189, "Tasks")
+    parts.append(line(265, 207, 595, 207, ink, width=1.5))
+    for x in (265, 430, 595):
+        link(f"M{x} 207V242")
+        symbol(x, 269, "M-20-16H20V16H-20Z M-13-7l8 7-8 7 M0 7H12")
+        label(x, 316, "Subagent", 17, 550)
+    return svg("".join(parts), 368)
 
 
 FORMS: dict[str, Callable[[], str]] = {
@@ -735,6 +766,9 @@ FORMS: dict[str, Callable[[], str]] = {
     "breakdown": breakdown,
     "ranking": ranking,
     "architecture": architecture,
+    "release-notes": release_notes.overview,
+    "collection": release_notes.collection,
+    "publication": release_notes.publication,
 }
 
 

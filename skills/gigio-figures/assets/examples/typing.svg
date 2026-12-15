@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 264" width="720" height="264" role="img" aria-labelledby="title desc" font-family="system-ui, sans-serif" font-size="17">
+  <title id="title">Typing availability during preview rendering</title>
+  <desc id="desc">Before, typing had to wait until the preview was ready. After, typing is possible during rendering. Only event order is shown.</desc>
+  <rect width="720" height="264" fill="white"/>
+  <g font-weight="600" font-size="18">
+    <text x="25" y="68">Before</text>
+    <text x="25" y="167">After</text>
+  </g>
+  <path d="M410 62V144" stroke="black" stroke-dasharray="1 4"/>
+  <g text-anchor="middle">
+    <text x="278" y="46">Render preview</text>
+    <text x="278" y="128">Render preview</text>
+    <text x="549" y="46">Can type</text>
+    <text x="188" y="206">Can type</text>
+  </g>
+  <path d="M145 56V68M145 62H410M145 138V178M145 144H410M410 138V150" fill="none" stroke="black" stroke-width="1.5"/>
+  <path d="M410 62H682M145 178H682" stroke="black" stroke-width="3"/>
+  <circle cx="410" cy="62" r="5"/>
+  <circle cx="145" cy="178" r="5"/>
+  <path d="M680 56L692 62L680 68ZM680 172L692 178L680 184Z"/>
+  <text x="25" y="245" font-family="Georgia, serif" font-size="17">Typing can resume before the preview is ready. Only the order is shown.</text>
+</svg>
